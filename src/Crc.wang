@@ -1,6 +1,6 @@
-// wang-crc — CRC32 (IEEE), CRC16/Modbus and Adler32 over hex bytes, built on wang-bytes.
+// wang-crc — CRC32 (IEEE), CRC16/Modbus and Adler32 over hex bytes, built on wang-ByteCodec.
 
-import bytes;
+import ByteCodec;
 
 fn Xor32(a: int64, b: int64) -> int64 {
     var aa: int64 = a;
@@ -16,11 +16,12 @@ fn Xor32(a: int64, b: int64) -> int64 {
 }
 
 pub fn Crc32(hex: string) -> int64 {
+    if (hex.Len() > 2147483647 || !ByteCodec.IsHex(hex)) { return -1; }
     var crc: int64 = 4294967295;
     const n: int32 = (hex.Len() / 2) as int32;
     var i: int32 = 0;
     while (i < n) {
-        crc = Xor32(crc, bytes.ByteAt(hex, i));
+        crc = Xor32(crc, ByteCodec.ByteAt(hex, i));
         var k: int32 = 0;
         while (k < 8) {
             if (crc % 2 == 1) { crc = Xor32(crc / 2, 3988292384); }
@@ -33,11 +34,12 @@ pub fn Crc32(hex: string) -> int64 {
 }
 
 pub fn Crc16Modbus(hex: string) -> int64 {
+    if (hex.Len() > 2147483647 || !ByteCodec.IsHex(hex)) { return -1; }
     var crc: int64 = 65535;
     const n: int32 = (hex.Len() / 2) as int32;
     var i: int32 = 0;
     while (i < n) {
-        crc = Xor32(crc, bytes.ByteAt(hex, i));
+        crc = Xor32(crc, ByteCodec.ByteAt(hex, i));
         var k: int32 = 0;
         while (k < 8) {
             if (crc % 2 == 1) { crc = Xor32(crc / 2, 40961); }
@@ -50,12 +52,13 @@ pub fn Crc16Modbus(hex: string) -> int64 {
 }
 
 pub fn Adler32(hex: string) -> int64 {
+    if (hex.Len() > 2147483647 || !ByteCodec.IsHex(hex)) { return -1; }
     var a: int64 = 1;
     var b: int64 = 0;
     const n: int32 = (hex.Len() / 2) as int32;
     var i: int32 = 0;
     while (i < n) {
-        a = (a + bytes.ByteAt(hex, i)) % 65521;
+        a = (a + ByteCodec.ByteAt(hex, i)) % 65521;
         b = (b + a) % 65521;
         i += 1;
     }
@@ -64,5 +67,6 @@ pub fn Adler32(hex: string) -> int64 {
 
 pub fn Crc32Hex(hex: string) -> string {
     const v: int64 = Crc32(hex);
-    return bytes.WriteU32BE(v);
+    if (v < 0) { return ""; }
+    return ByteCodec.WriteU32BE(v);
 }

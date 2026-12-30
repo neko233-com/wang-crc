@@ -1,14 +1,35 @@
-import "../src/lib.wang" as crc;
+import "../src/Crc.wang" as Crc;
 
 @Version("1")
 
 @Test
 fn matches_standard_checksum_vectors(){
-    AssertEq(crc.Crc32(""), 0);
-    AssertEq(crc.Crc32("313233343536373839"), 3421780262);
-    AssertEq(crc.Crc32Hex("313233343536373839"), "cbf43926");
-    AssertEq(crc.Crc32("57696b697065646961"), 2913648686);
-    AssertEq(crc.Crc16Modbus("313233343536373839"), 19255);
-    AssertEq(crc.Adler32("57696b697065646961"), 300286872);
-    AssertEq(crc.Adler32(""), 1);
+    AssertEq(Crc.Crc32(""), 0);
+    AssertEq(Crc.Crc32("313233343536373839"), 3421780262);
+    AssertEq(Crc.Crc32Hex("313233343536373839"), "cbf43926");
+    AssertEq(Crc.Crc32("57696b697065646961"), 2913648686);
+    AssertEq(Crc.Crc16Modbus("313233343536373839"), 19255);
+    AssertEq(Crc.Adler32("57696b697065646961"), 300286872);
+    AssertEq(Crc.Adler32(""), 1);
+}
+
+@Test
+fn ExactBinaryMixedCaseAndEmptyVectors() {
+    AssertEq(Crc.Crc32("00ff80ab"), 3847948762);
+    AssertEq(Crc.Crc32Hex("00FF80aB"), "e55b09da");
+    AssertEq(Crc.Crc16Modbus("00ff80ab"), 27408);
+    AssertEq(Crc.Adler32("00FF80aB"), 78381611);
+    AssertEq(Crc.Crc32Hex(""), "00000000");
+    AssertEq(Crc.Crc16Modbus(""), 65535);
+    AssertEq(Crc.Adler32(""), 1);
+}
+
+@Test
+fn MalformedHexNeverProducesChecksum() {
+    for bad in ["0", "abc", "zz", "00ffx1", "00 1", "汉字"] {
+        AssertEq(Crc.Crc32(bad), -1);
+        AssertEq(Crc.Crc32Hex(bad), "");
+        AssertEq(Crc.Crc16Modbus(bad), -1);
+        AssertEq(Crc.Adler32(bad), -1);
+    }
 }
